@@ -1,0 +1,25 @@
+{
+  "builtin": "schedule",
+  "args": [
+    "CRON_TZ=Asia/Shanghai 0 10 * * 6",
+    "agentapi",
+    "new-conversation",
+    "--model=flash",
+    "--",
+    "Follow the weekly-skill-scout skill to scan the last 7 days of conversations, search skills.sh, GitHub, and Marketplace using generic domain keywords, save a dated report to ~/.gemini/antigravity/scratch/weekly-skill-scout/reports/weekly-YYYY-MM-DD.md, and present a concise recommendation digest. Recommend only; never auto-install."
+  ],
+  "restart_policy": "always",
+  "display_name": "Weekly Skill Scout Digest",
+  "description": "Every Saturday at 10:00 (adjust CRON_TZ to your IANA timezone), scans the last 7 days of Antigravity conversations and produces a curated Skill & plugin recommendation digest.",
+  "agent_permissions": {
+    "workspace_uris": [
+      "file:///ABSOLUTE/PATH/TO/HOME/.gemini/antigravity/scratch/weekly-skill-scout"
+    ],
+    "access_grants": [
+      "command(python3 /ABSOLUTE/PATH/TO/HOME/.gemini/config/plugins/weekly-skill-scout/scripts/scan_weekly_context.py)",
+      "command(python3 /ABSOLUTE/PATH/TO/HOME/.gemini/config/plugins/weekly-skill-scout/scripts/search_recommendations.py)",
+      "read_file(/ABSOLUTE/PATH/TO/HOME/.gemini/config/plugins/weekly-skill-scout)",
+      "write_file(/ABSOLUTE/PATH/TO/HOME/.gemini/antigravity/scratch/weekly-skill-scout/reports)"
+    ]
+  }
+}
