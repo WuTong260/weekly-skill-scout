@@ -6,6 +6,8 @@ redacted user-request snippets, active projects, and installed plugins/skills)
 so an AI agent can derive generic community search keywords without leaking
 private code, file paths, or credentials.
 """
+from __future__ import annotations
+
 import argparse
 import datetime as dt
 import json
@@ -20,10 +22,23 @@ BRAIN_DIR = os.path.expanduser("~/.gemini/antigravity/brain")
 
 REDACT_PATTERNS = [
     (re.compile(r"https?://\S+"), "<URL>"),
-    (re.compile(r"(?:/Users/|/home/|C:\\\\Users\\\\)[^\s\"'<>]+", re.I), "<PATH>"),
+    (re.compile(r"(?:/Users/|/home/|[A-Za-z]:\\{1,2}Users\\{1,2})[^\s\"'<>]+", re.I), "<PATH>"),
     (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "<EMAIL>"),
-    (re.compile(r"\b(?:sk-|ghp_|gho_|AIza|xoxb-)[A-Za-z0-9_-]{12,}\b"), "<SECRET>"),
+    (
+        re.compile(
+            r"\b(?:sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{12,}|gho_[A-Za-z0-9]{12,}|github_pat_[A-Za-z0-9_]{12,}|AIza[A-Za-z0-9_-]{12,}|xox[bp]-[A-Za-z0-9-]{12,}|AKIA[0-9A-Z]{16}|glpat-[A-Za-z0-9_-]{12,})\b"
+        ),
+        "<SECRET>",
+    ),
 ]
+
+
+def path_basename(path: str) -> str:
+    """Extract the final directory/file segment across both POSIX and Windows paths."""
+    cleaned = (path or "").rstrip("/\\")
+    if not cleaned:
+        return ""
+    return re.split(r"[/\\]", cleaned)[-1]
 
 
 def redact(text: str, limit: int = 180) -> str:
@@ -67,6 +82,7 @@ def list_recent_conversations(days: int) -> list[dict]:
         batch = data.get("conversations", [])
         if not batch:
             break
+        page_has_recent = False
         for c in batch:
             state = c.get("state") or {}
             meta = c.get("metadata") or {}
@@ -77,7 +93,8 @@ def list_recent_conversations(days: int) -> list[dict]:
             except Exception:
                 continue
             if ts < cutoff:
-                return convs
+                continue
+            page_has_recent = True
             convs.append(
                 {
                     "id": c.get("id", ""),
@@ -87,6 +104,8 @@ def list_recent_conversations(days: int) -> list[dict]:
                     "updateTime": ts_str[:19],
                 }
             )
+        if not page_has_recent:
+            break
         page_token = data.get("nextPageToken") or ""
         if not page_token:
             break
@@ -133,7 +152,7 @@ def get_installed_plugins() -> list[dict]:
         out.append(
             {
                 "name": p.get("name"),
-                "dir": path.rstrip("/\\").split("/")[-1] if path else "",
+                "dir": path_basename(path) if path else "",
                 "version": p.get("version"),
                 "disabled": bool(p.get("disabled")),
                 "isBuiltin": bool(p.get("isBuiltin")),

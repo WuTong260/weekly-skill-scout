@@ -12,14 +12,14 @@ description: >-
 
 Generate a high-signal weekly recommendation digest tailored to what you actually worked on in Antigravity over the past 7 days.
 
-Scripts live next to this skill at `~/.gemini/config/plugins/weekly-skill-scout/scripts/` (or inside the installed skill folder if added via `npx skills add`). Reports are archived under `~/.gemini/antigravity/scratch/weekly-skill-scout/reports/`.
+Helper scripts live right next to this file in `scripts/` (i.e. `~/.gemini/config/plugins/weekly-skill-scout/skills/weekly-skill-scout/scripts/` when installed as a plugin, or `<skill-dir>/scripts/` when installed via `npx skills add`). Reports are archived under `~/.gemini/antigravity/scratch/weekly-skill-scout/reports/`.
 
 ## Workflow
 
 ### 1. Scan the last 7 days of conversations (local & read-only)
 
 ```bash
-python3 ~/.gemini/config/plugins/weekly-skill-scout/scripts/scan_weekly_context.py --days 7
+python3 ~/.gemini/config/plugins/weekly-skill-scout/skills/weekly-skill-scout/scripts/scan_weekly_context.py --days 7
 ```
 
 - Review `conversations` (`title`, `samplePrompts`, `projectId`, `updateTime`) and `installedPlugins`.
@@ -30,14 +30,14 @@ python3 ~/.gemini/config/plugins/weekly-skill-scout/scripts/scan_weekly_context.
 
 - Run the search helper with 4–6 generic keywords derived from Step 1:
   ```bash
-  python3 ~/.gemini/config/plugins/weekly-skill-scout/scripts/search_recommendations.py "<kw1>" "<kw2>" "<kw3>" "<kw4>"
+  python3 ~/.gemini/config/plugins/weekly-skill-scout/skills/weekly-skill-scout/scripts/search_recommendations.py "<kw1>" "<kw2>" "<kw3>" "<kw4>"
   ```
 - Also call `search_marketplace` (with `kind: "all"`) for 1–2 top domains that may have official or partner Antigravity plugins not yet installed.
 
 ### 3. Filter & evaluate strictly
 
 - Exclude repos where `alreadyInstalled == true` or that duplicate an already-installed plugin without clear superiority.
-- Reject repos where `githubStars == "repo not found"` or `lastCommit` is null (dead or taken-down repositories are a supply-chain risk).
+- Reject repos where `repoExists == false` (confirmed 404 via GitHub `commits.atom` / API) or `lastCommit` is null (dead or taken-down repositories are a supply-chain risk).
 - Reject stale repos (no commit in >12 months unless mature standard) and low-signal forks.
 - Account for context-window token budget: for large multi-skill bundles, recommend installing with `"disabled": true` by default or extracting only the 1–3 relevant skills.
 

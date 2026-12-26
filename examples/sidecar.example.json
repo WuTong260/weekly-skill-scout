@@ -2,6 +2,7 @@
   "builtin": "schedule",
   "args": [
     "CRON_TZ=Asia/Shanghai 0 10 * * 6",
+    "--reuse-conversation",
     "agentapi",
     "new-conversation",
     "--model=flash",
@@ -10,14 +11,14 @@
   ],
   "restart_policy": "always",
   "display_name": "Weekly Skill Scout Digest",
-  "description": "Every Saturday at 10:00 (adjust CRON_TZ to your IANA timezone), scans the last 7 days of Antigravity conversations and produces a curated Skill & plugin recommendation digest.",
+  "description": "Every Saturday at 10:00 (adjust CRON_TZ to your IANA timezone), scans the last 7 days of Antigravity conversations and appends a curated Skill & plugin recommendation digest to the automation's conversation.",
   "agent_permissions": {
     "workspace_uris": [
       "file:///ABSOLUTE/PATH/TO/HOME/.gemini/antigravity/scratch/weekly-skill-scout"
     ],
     "access_grants": [
-      "command(python3 /ABSOLUTE/PATH/TO/HOME/.gemini/config/plugins/weekly-skill-scout/scripts/scan_weekly_context.py)",
-      "command(python3 /ABSOLUTE/PATH/TO/HOME/.gemini/config/plugins/weekly-skill-scout/scripts/search_recommendations.py)",
+      "command(python3 /ABSOLUTE/PATH/TO/HOME/.gemini/config/plugins/weekly-skill-scout/skills/weekly-skill-scout/scripts/scan_weekly_context.py)",
+      "command(python3 /ABSOLUTE/PATH/TO/HOME/.gemini/config/plugins/weekly-skill-scout/skills/weekly-skill-scout/scripts/search_recommendations.py)",
       "read_file(/ABSOLUTE/PATH/TO/HOME/.gemini/config/plugins/weekly-skill-scout)",
       "write_file(/ABSOLUTE/PATH/TO/HOME/.gemini/antigravity/scratch/weekly-skill-scout/reports)"
     ]

@@ -2,7 +2,7 @@
   "name": "weekly-skill-scout",
   "displayName": "Weekly Skill Scout",
   "description": "Scans the last 7 days of your Antigravity conversations (locally & privacy-redacted) to summarize active work domains, searches skills.sh, GitHub, and Marketplace for high-star/high-install skills, and delivers a weekly recommendation digest without auto-installing anything.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "logo": "assets/logo.svg",
   "author": {
     "name": "WuTong260",
